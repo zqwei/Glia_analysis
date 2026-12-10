@@ -129,3 +129,6 @@ venv.bak/
 
 # mypy
 .mypy_cache/
+
+# external code, not part of this repo
+NeuralDynamics/alexbchen-chen_et_al_2024_adenosine-159b631/
