@@ -3,7 +3,9 @@
 The figure of every recording is saved by the notebook code in results/<drug>_<date>_<fish>_aligned_pulse_response.png
 (next to this script). The printed lines of every recording go to results/logs/<date>_<fish>.txt.
 
-python run_sensory_response_all.py [--workers 6] [--only 20261107 fish01]
+python run_sensory_response_all.py [--workers 6] [--only 20261107 fish01] [--include-excluded]
+
+Fish with excluded_fish = T in the data list are skipped (unless --include-excluded). Also writes trial_selection.npz in every save_dir.
 """
 import contextlib
 import csv
@@ -56,7 +58,13 @@ if __name__ == '__main__':
         jobs = [(arguments[index + 1], arguments[index + 2])]
     else:
         with open(CSV_PATH, newline='') as f:
-            jobs = [(r['date'], r['fish']) for r in csv.DictReader(f)]
+            rows = list(csv.DictReader(f))
+        skipped = [f"{r['date']} {r['fish']}" for r in rows if r.get('excluded_fish') == 'T']
+        if '--include-excluded' in arguments:
+            skipped = []
+        if len(skipped) > 0:
+            print('not analysed (excluded_fish = T in the data list):', ', '.join(skipped), flush=True)
+        jobs = [(r['date'], r['fish']) for r in rows if f"{r['date']} {r['fish']}" not in skipped]
     for name in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS'):
         os.environ[name] = '1'
     with ProcessPoolExecutor(n_workers, mp_context=get_context('spawn')) as pool:
