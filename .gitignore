@@ -26,6 +26,7 @@ analyses_in_progress/
 *.zip
 *.sh
 Notebooks/additional
+revision/alexbchen-chen_et_al_2024_adenosine-159b631
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
@@ -134,3 +135,4 @@ venv.bak/
 
 # external code, not part of this repo
 NeuralDynamics/alexbchen-chen_et_al_2024_adenosine-159b631/
+revision/INTERNAL_*.md
