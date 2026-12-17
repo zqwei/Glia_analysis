@@ -23,6 +23,8 @@ figures/
 results/
 analyses_in_progress/
 *.ipynb
+*.zip
+*.sh
 Notebooks/additional
 
 # Byte-compiled / optimized / DLL files

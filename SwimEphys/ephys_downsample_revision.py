@@ -11,10 +11,10 @@ Differences to ephys_downsample.py:
   * also saved at the imaging rate: the swim power without threshold (power1_frame, power2_frame: mean in the volume;
     power1_max_frame, power2_max_frame: maximum in the volume), the threshold in force
     (th1_frame, th2_frame) and mean / std / min / max of all channels of the file in every volume (channel_stats_frame)
-  * the large KA_raw_swim file (about 3 GB for a 2.8 h recording) is only written with --save-raw
+  * KA_raw_swim.npz (fltCh1, fltCh2, swimStartIndT, swimEndIndT at 6 kHz; the other arrays of the detection are not kept) is only written with --save-raw
   * prints the checks that tell if the file is read right (number of camera triggers against the number of volumes, ...)
 
-usage:  python ephys_downsample_revision.py 20261027 fish01 [output folder] [--save-raw]
+usage:  python ephys_downsample_revision.py 20261027 fish01 [output folder] [--save-raw] [--threshold 2.5 [--both-channels]]
 """
 import csv
 import os
@@ -204,9 +204,16 @@ def downsample_ephys(data_loc, thre1, thre2):
 
     fltCh1, fltCh2 = swimdata['fltCh1'], swimdata['fltCh2']
     th1, th2 = swimdata['th1'], swimdata['th2']
-    swimStartIndT, swimEndIndT = swimdata['swimStartIndT'], swimdata['swimEndIndT']
+    # one swim only: the detection returns a single number (squeeze), not an array
+    swimStartIndT, swimEndIndT = np.atleast_1d(swimdata['swimStartIndT']), np.atleast_1d(swimdata['swimEndIndT'])
+    swimdata['swimStartIndT'], swimdata['swimEndIndT'] = swimStartIndT, swimEndIndT
 
     indx = ep2frame(camtrig, thres=3.8)       # sample of every camera trigger = start of every volume
+    # triggers after a long pause are not imaging volumes (20261110 fish00: 10 extra triggers 509 s after the last volume): keep the triggers before the pause
+    pause = np.where(np.diff(indx) > 10 * np.median(np.diff(indx)))[0]
+    if len(pause) > 0:
+        print(f'camera trigger pause of {np.diff(indx)[pause[0]] / 6000:.0f} s after trigger {pause[0] + 1}: the {len(indx) - pause[0] - 1} later triggers are not used')
+        indx = indx[:pause[0] + 1]
     starts_frame = ind2frame(swimStartIndT, indx)
     stops_frame = ind2frame(swimEndIndT, indx)
     swim_t_frame = np.vstack([starts_frame, stops_frame])
@@ -252,11 +259,18 @@ def downsample_ephys(data_loc, thre1, thre2):
 if __name__ == '__main__':
     date, fish = sys.argv[1], sys.argv[2]
     save_raw = '--save-raw' in sys.argv
-    arguments = [a for a in sys.argv[3:] if not a.startswith('--')]
+    override = float(sys.argv[sys.argv.index('--threshold') + 1]) if '--threshold' in sys.argv else None   # replaces the thresholds of the table
+    arguments = [a for a in sys.argv[3:] if not a.startswith('--') and a != str(override)]
     row = read_row(date, fish)
     out_dir = arguments[0] if arguments else row['save_dir']
     os.makedirs(out_dir, exist_ok=True)
     thre1, thre2 = threshold_of(row['ephys_ch1']), threshold_of(row['ephys_ch2'])
+    if override is not None:
+        if '--both-channels' in sys.argv:         # both channels, also the ones marked 'F' in the table (the online swim detection used both)
+            thre1 = thre2 = override
+        else:                                     # a channel that is not used in the table ('F') stays unused
+            thre1 = None if thre1 is None else override
+            thre2 = None if thre2 is None else override
     print(f'{date} {fish}: thresholds channel 1 = {thre1}, channel 2 = {thre2}')
 
     ka_ephys, swimdata, checks = downsample_ephys(row['data_loc'], thre1, thre2)
@@ -267,5 +281,8 @@ if __name__ == '__main__':
 
     np.savez(os.path.join(out_dir, 'KA_ephys.npz'), **ka_ephys)
     if save_raw:
-        np.save(os.path.join(out_dir, 'KA_raw_swim'), swimdata)
+        # only what is needed from the detection, at the recording rate of the ephys (6 kHz): the smoothed swim power of both channels
+        # and the sample of the start / end of every detected swim (a channel that is not used is all zeros)
+        np.savez_compressed(os.path.join(out_dir, 'KA_raw_swim.npz'), fltCh1=swimdata['fltCh1'], fltCh2=swimdata['fltCh2'],
+                            swimStartIndT=swimdata['swimStartIndT'], swimEndIndT=swimdata['swimEndIndT'])
     print('saved to', out_dir)
