@@ -3,7 +3,7 @@
 The figure of every recording is saved by the notebook code in results/<drug>_<date>_<fish>_aligned_pulse_response.png
 (next to this script). The printed lines of every recording go to results/logs/<date>_<fish>.txt.
 
-python run_sensory_response_all.py [--workers 6] [--only 20261107 fish01] [--include-excluded]
+python run_sensory_response_all.py [--workers 6] [--only 20261107 fish01] [--include-excluded] [--notebook 06_sensory_response_trial_ave.ipynb]
 
 Fish with excluded_fish = T in the data list are skipped (unless --include-excluded). Also writes trial_selection.npz in every save_dir.
 """
@@ -19,6 +19,11 @@ from multiprocessing import get_context
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 NOTEBOOK = os.path.join(HERE, '04_sensory_response.ipynb')
+for folder in ('processing_flow', 'depreciated'):
+    if not os.path.exists(NOTEBOOK):
+        NOTEBOOK = os.path.join(HERE, folder, '04_sensory_response.ipynb')
+if '--notebook' in sys.argv:
+    NOTEBOOK = os.path.join(HERE, sys.argv[sys.argv.index('--notebook') + 1])
 CSV_PATH = '/groups/ahrens/home/weiz/Projects/Glia_analysis/Datalists/data_list_revision.csv'
 
 
