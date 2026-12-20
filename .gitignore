@@ -136,3 +136,7 @@ venv.bak/
 # external code, not part of this repo
 NeuralDynamics/alexbchen-chen_et_al_2024_adenosine-159b631/
 revision/INTERNAL_*.md
+
+# registration: machine-specific paths and outputs (see Registration/reg_paths.example.json)
+Registration/reg_paths.json
+Registration/results_revision/

@@ -1,0 +1,7 @@
+{
+  "data_list": "/path/to/Glia_analysis/Datalists/data_list_revision.csv",
+  "atlas_file": "/path/to/zebrafish_atlas/cy14_1p_stitched.h5",
+  "atlas_cache_dir": "/path/to/fast/disk/registration_cache",
+  "work_root": "/path/to/big/disk/registration",
+  "result_figure_dir": "/path/to/folder/for/the/qc/figures"
+}
