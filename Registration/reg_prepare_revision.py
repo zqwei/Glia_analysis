@@ -27,7 +27,7 @@ import numpy as np
 # the revision pipeline (prep.py, registration.py) sits next to this folder in the repository
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'revision'))
 import reg_revision_settings as cfg
-from prep import block_mean_xy, clean_volume
+from prep import FUNC_Z_UM, block_mean_xy, clean_volume
 from registration import make_transform, to_sitk_image, volume_center_um
 import SimpleITK as sitk
 
@@ -154,6 +154,7 @@ def prepare_fish(row):
     fix = normalise(fix, cfg.LOWER_PERCENTILE)
     fix = apply_flips(fix)
     atlas = load_atlas()
+    atlas_x_start = 0 if cfg.ATLAS_X_RANGE is None else cfg.ATLAS_X_RANGE[0]
 
     xy_um = cfg.XY_UM * cfg.XY_DOWN
     fix_vox = np.array([xy_um, xy_um, fix_z_um])
@@ -163,12 +164,16 @@ def prepare_fish(row):
 
     fz, fy, fx = fix.shape
     az, ay, ax = atlas.shape
+    # voxel sizes as (x, y, z, 1), the format of the older registrations (reg_points_*.py use [:-1])
+    fimg_vox = np.array([cfg.XY_UM, cfg.XY_UM, FUNC_Z_UM, 1.0])
     np.savez(work_dir + 'sample_parameters',
              fix_range=np.array([[0, fx], [0, fy], [0, fz]]),
              atlas_range=np.array([[0, ax], [0, ay], [0, az]]),
-             fix_vox=fix_vox, atlas_vox=atlas_vox, xy_down=cfg.XY_DOWN,
+             fimg_vox=fimg_vox, fix_vox=np.append(fix_vox, 1.0),
+             atlas_vox=np.append(atlas_vox, 1.0), xy_down=cfg.XY_DOWN,
              flip_xyz=np.array([cfg.FLIP_X, cfg.FLIP_Y, cfg.FLIP_Z]),
-             n_ref_stacks=n_stacks, ref_z_um=z_um)
+             n_ref_stacks=n_stacks, ref_z_um=z_um,
+             func_shape=np.array(FULL_SHAPE), atlas_x_start=atlas_x_start)
     shutil.copy(cfg.__file__.replace('.pyc', '.py'), work_dir + 'reg_revision_settings.py')
     shutil.copy(cfg.PATHS_FILE, work_dir + 'reg_paths.json')
 

@@ -112,7 +112,22 @@ def register_fish(row):
     for log_name in ['log_rigid', 'log_affine', 'log_deformable']:
         shutil.copy(work + log_name + '.txt', reg_dir + log_name + '.txt')
     make_qc_figure(row, work)
+    save_key_files(row)
     print(name, 'done', flush=True)
+
+
+def save_key_files(row):
+    """Copy what is needed to repeat or check the registration into <save_dir>/registration/:
+    the high-res stack sent to greedy, the parameters, the settings, the paths and the QC figure.
+    (The resliced images and altas.nii.gz can be made again from these, see commands.txt.)"""
+    name = fish_name_of(row)
+    work = cfg.WORK_ROOT + '/' + name + '/'
+    reg_dir = row['save_dir'] + '/registration/'
+    shutil.copy(work + 'fix.nii.gz', reg_dir + 'fix.nii.gz')
+    shutil.copy(work + 'sample_parameters.npz', reg_dir + 'sample_parameters.npz')
+    shutil.copy(cfg.__file__.replace('.pyc', '.py'), reg_dir + 'reg_revision_settings.py')
+    shutil.copy(cfg.PATHS_FILE, reg_dir + 'reg_paths.json')
+    shutil.copy(cfg.RESULT_FIGURE_DIR + '/' + name + '_qc.png', reg_dir + 'qc.png')
 
 
 def load_zyx(path):

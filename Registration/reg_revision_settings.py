@@ -55,8 +55,6 @@ DEFORM_SMOOTHING = '1.7vox 0.7vox'
 # ---- fish that are not registered for now -----------------------------------------------
 # (date, fish) pairs; the last 5 rows of the data list need other processing done first
 SKIP_FISH = [
-    ('20261202', 'fish00'),
-    ('20261203', 'fish00'),
     ('20261203', 'fish01'),
     ('20261204', 'fish00'),
     ('20261204', 'fish01'),
