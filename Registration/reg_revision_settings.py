@@ -47,6 +47,11 @@ FLIP_X = True
 
 # ---- greedy ---------------------------------------------------------------------------
 RIGID_ITERATIONS = '200x100x50'
+# fish that are rotated or pitched too much for the image-centre start of the rigid step:
+# it starts from RIGID_SEARCH random rigid transforms (number, sd of the angle in degrees,
+# sd of the shift in um) and refines the best
+RIGID_SEARCH_FISH = [('20261203', 'fish00')]
+RIGID_SEARCH = '400 20 30'
 AFFINE_ITERATIONS = '50x20x10'
 DEFORM_ITERATIONS = '100x40x20'
 DEFORM_METRIC = 'NCC 12x12x6'

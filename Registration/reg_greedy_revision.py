@@ -70,6 +70,8 @@ def register_fish(row):
     if not os.path.exists(rigid_mat):
         command = ('greedy -d 3 -dof 6 -a -m MI -i ' + fix + ' ' + atlas + ' -o ' + rigid_mat
                    + ' -ia-image-centers -n ' + cfg.RIGID_ITERATIONS)
+        if (row['date'], row['fish']) in cfg.RIGID_SEARCH_FISH:
+            command += ' -search ' + cfg.RIGID_SEARCH
         run_greedy(command, work + 'log_rigid.txt', command_file)
     rigid_out = work + 'atlas_fix_rigid.nii.gz'
     if not os.path.exists(rigid_out):
