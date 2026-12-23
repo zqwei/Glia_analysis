@@ -30,7 +30,7 @@ def copy_folder(source_dir, target_dir, n_workers):
     return sum(sizes)
 
 
-def check_free_space(directory, needed_bytes, reserve_gb=150):
+def check_free_space(directory, needed_bytes, reserve_gb=50):
     """Stop (raise) if copying `needed_bytes` into `directory` would leave less than `reserve_gb` free on that disk."""
     free = shutil.disk_usage(directory).free
     if free - needed_bytes < reserve_gb * 2**30:

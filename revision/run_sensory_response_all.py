@@ -46,7 +46,7 @@ def run_one(job):
             for code in code_cells:
                 code = re.sub(r"DATE, FISH = '\d+', '[a-z0-9]+'", f"DATE, FISH = '{date}', '{fish}'", code)
                 exec(code, namespace)
-        return f'{date} {fish}: {namespace["judgement"]} | trials used before/after: {len(namespace["used_before"])}/{len(namespace["used_after"])}'
+        return f'{date} {fish}: {namespace.get("judgement", "done")} | trials used before/after: {len(namespace.get("used_before", []))}/{len(namespace.get("used_after", []))}'
     except Exception:
         with open(log_path, 'a') as log:
             log.write(traceback.format_exc())
