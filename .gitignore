@@ -23,6 +23,7 @@ figures/
 results/
 analyses_in_progress/
 *.ipynb
+!revision/Jing_pulse_positive_cells.ipynb
 *.zip
 *.sh
 Notebooks/additional
